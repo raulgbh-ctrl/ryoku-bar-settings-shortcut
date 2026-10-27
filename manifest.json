@@ -1,0 +1,45 @@
+{
+  "id": "bar-settings-shortcut",
+  "name": "QS Bar Settings",
+  "version": "0.1.0",
+  "author": "raulb \u003craulbolca@yahoo.com.au\u003e",
+  "description": "QS Bar Settings is a Ryoku shell plugin.",
+  "license": "MIT",
+  "official": false,
+  "hosts": [
+    "sidebarCard"
+  ],
+  "entryPoints": {
+    "main": "service/Main.qml",
+    "content": "content/Widget.qml"
+  },
+  "files": [],
+  "capabilities": {
+    "densities": [
+      "compact"
+    ]
+  },
+  "defaults": {
+    "host": "sidebarCard",
+    "label": "QS Bar Settings",
+    "sidebar": {
+      "order": 10,
+      "side": "left",
+      "tab": "Plugins"
+    }
+  },
+  "dependencies": {
+    "commands": []
+  },
+  "metadata": {
+    "settings": [
+      {
+        "key": "showCount",
+        "type": "toggle",
+        "label": "Show the tick count",
+        "group": "QS Bar Settings",
+        "default": true
+      }
+    ]
+  }
+}
