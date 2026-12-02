@@ -1,12 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Shapes
 import Ryoku.PluginKit.Singletons
 
-// content/Widget.qml is the one view every host mounts (on the bar, this is the
-// glyph). It reads live state from the service through pluginApi.mainInstance.
-// The sidebar host sets open, reveal, tabActive, width, s and pluginApi; other
-// hosts set active, density and widthBudget as well. Read host values, never
-// assign them.
+// A thin-stroke sliders icon on the bar; clicking it opens QS Bar Settings.
 Item {
     id: root
 
@@ -16,53 +13,48 @@ Item {
     property string density: "glyph"
     property real s: 1
     property real widthBudget: 0
-    property bool open: false
-    property real reveal: 0
-    property bool tabActive: false
-    signal requestClose()
 
     readonly property var service: pluginApi ? pluginApi.mainInstance : null
-    readonly property int count: service ? service.count : 0
+    readonly property real box: 15 * root.s
 
-    implicitWidth: row.implicitWidth
-    implicitHeight: Math.max(row.implicitHeight, 18 * root.s)
+    implicitWidth: box + 14 * root.s
+    implicitHeight: box + 10 * root.s
 
-    Row {
-        id: row
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 6 * root.s
+    // Soft hover pill, like the other bar items.
+    Rectangle {
+        anchors.fill: parent
+        radius: height / 2
+        color: Theme.sheen
+        opacity: mouse.containsMouse ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+    }
 
-        // The plugin's mark. Tint it with the themed accent so it follows the
-        // active palette (Theme resolves colour from the system scheme).
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "\u25C6"
-            color: (root.active || root.open) ? Theme.accent : Theme.dim
-            font.family: Theme.mono
-            font.pixelSize: 13 * root.s
-        }
+    // Drawn in a 24x24 box with the same stroke weight as the shell's own glyphs.
+    Shape {
+        id: glyph
+        anchors.centerIn: parent
+        width: root.box
+        height: root.box
+        preferredRendererType: Shape.CurveRenderer
+        readonly property real u: width / 24
 
-        // The label beside the mark, elided to the width the host allows.
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.count
-            color: Theme.bright
-            font.family: Theme.font
-            font.pixelSize: 13 * root.s
-            elide: Text.ElideRight
-            width: root.widthBudget > 0 ? Math.min(implicitWidth, root.widthBudget) : implicitWidth
+        ShapePath {
+            strokeColor: mouse.containsMouse ? Theme.bright : Theme.dim
+            strokeWidth: 1.8 * glyph.u
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            scale: Qt.size(glyph.u, glyph.u)
+            PathSvg { path: "M21 5h-7 M10 5H3 M21 12h-9 M8 12H3 M21 19h-5 M12 19H3 M14 2.5v5 M8 9.5v5 M16 16.5v5" }
+            Behavior on strokeColor { ColorAnimation { duration: 140 } }
         }
     }
 
     MouseArea {
+        id: mouse
         anchors.fill: parent
-        onClicked: {
-            if (!root.pluginApi)
-                return;
-            if (root.open)
-                root.requestClose();
-            else if (root.pluginApi.togglePanel)
-                root.pluginApi.togglePanel();
-        }
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: if (root.service) root.service.openBarSettings()
     }
 }
